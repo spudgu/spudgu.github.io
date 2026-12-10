@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title id="page-title">NEXUS // Game &amp; Folder Hub</title>
+    <link id="page-favicon" rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2306b6d4'><path d='M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z'/></svg>">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                        mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
+                    },
+                    colors: {
+                        hub: {
+                            950: '#07090e',
+                            900: '#0d111a',
+                            800: '#151c2c',
+                            700: '#1f2940'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-hub-950 text-slate-100 font-sans antialiased selection:bg-cyan-500 selection:text-slate-950 overflow-x-hidden">
+
+    <!-- =========================================================================
+         MASTER BACKEND CONFIGURATION (EDIT EVERYTHING FROM THIS SINGLE OBJECT)
+         Visitors cannot modify anything in the browser; all settings load from here.
+         ========================================================================= -->
+    <script id="site-master-config">
+        const SITE_CONFIG = {
+            // 1. BRANDING & PAGE METADATA
+            branding: {
+                siteName: 'NEXUS',
+                subtitle: 'Game & Folder Hub',
+                browserTabTitle: 'NEXUS // Game & Folder Hub',
+                browserTabIcon: '', // Optional URL to a custom .ico or .png favicon (leave blank for default)
+                statusText: 'Directory Online',
+                searchPlaceholder: 'Search games or folders...'
+            },
+
+            // 2. HERO BANNER TEXT & OPTIONAL CTA BUTTONS (Set enabled: false to hide)
+            banner: {
+                enabled: true,
+                bg: 'linear-gradient(135deg, #0d111a 0%, #151c2c 55%, rgba(8, 145, 178, 0.28) 100%)',
+                borderColor: 'rgba(30, 41, 59, 0.9)',
+                pillText: 'Unblocked Directory Portal',
+                heading: 'Select a Game or Folder to Launch',
+                subtext: 'Choose a game below or use the side menu to jump directly to hosted game folders, emulators, and utilities.',
+                buttons: [
+                    {
+                        label: 'Browse Games Folder',
+                        target: 'same_tab',
+                        href: './games/',
+                        bg: 'linear-gradient(135deg, #06b6d4, #4f46e5)',
+                        textColor: '#ffffff',
+                        borderColor: 'transparent'
+                    },
+                    {
+                        label: 'Launch Cloaked Tab',
+                        target: 'cloak',
+                        href: 'about:blank',
+                        bg: 'rgba(21, 28, 44, 0.85)',
+                        textColor: '#e2e8f0',
+                        borderColor: 'rgba(71, 85, 105, 0.7)'
+                    }
+                ]
+            },
+
+            // 3. PANIC BUTTON & TAB CLOAKER SETTINGS
+            stealth: {
+                panicUrl: 'https://docs.google.com', // Where ESC or the Panic button redirects
+                panicKey: 'Escape',                   // Keyboard key that triggers panic redirect (e.g. 'Escape', '`', 'F1')
+                panicButtonLabel: 'Panic (ESC)',
+                cloakTabTitle: 'My Drive - Google Drive', // Title shown when opened in about:blank cloak
+                cloakTabIcon: 'https://ssl.gstatic.com/images/branding/product/1x/drive_2020q4_32dp.png'
+            },
+
+            // 4. UI DISPLAY & GLOBAL BUTTON / SIDEBAR BACKGROUND OPTIONS
+            ui: {
+                showItemCount: true,
+                showCardLaunchLabel: true, // Shows subtle "Launch ->" text without exposing file paths
+                defaultSidebarBg: 'rgba(13, 17, 26, 0.96)', // Side menu container background (color, gradient, or url(...))
+                defaultSidebarButtonBg: 'rgba(21, 28, 44, 0.65)', // Default sidebar button background
+                defaultCardBg: '#0d111a' // Default directory card body background
+            },
+
+            /**
+             * 5. SIDEBAR BUTTONS CONFIGURATION
+             * Point each button to any local HTML file (e.g. "./proxy.html"),
+             * folder path (e.g. "./emulators/"), external URL, or built-in action.
+             *
+             * Custom Button Styling (optional per button):
+             * - "bg"          : CSS background (hex '#1e293b', gradient 'linear-gradient(135deg, #0891b2, #4f46e5)', or image "url('./img.png') center/cover")
+             * - "borderColor" : CSS border color (e.g. 'rgba(6, 182, 212, 0.4)')
+             * - "textColor"   : CSS text color (e.g. '#ffffff')
+             *
+             * Target options ('target'):
+             * - "same_tab" : Navigates directly in the current tab
+             * - "new_tab"  : Opens the file/folder/URL in a new browser tab
+             * - "iframe"   : Opens the file/folder inside a fullscreen viewer overlay
+             * - "cloak"    : Opens this launcher inside a cloaked about:blank tab
+             * - "panic"    : Triggers the stealth.panicUrl redirect immediately
+             *
+             * Available icons ('icon'):
+             * "grid", "folder", "star", "bolt", "gamepad", "globe", "shield", "eye-off"
+             */
+            sidebarButtons: [
+                {
+                    id: 'nav-home',
+                    label: 'All Games Hub',
+                    icon: 'grid',
+                    target: 'same_tab',
+                    href: './index.html',
+                    badge: 'HOME',
+                    bg: 'linear-gradient(135deg, rgba(6, 182, 212, 0.25), rgba(79, 70, 229, 0.25))',
+                    borderColor: 'rgba(6, 182, 212, 0.5)',
+                    textColor: '#ffffff'
+                },
+                {
+                    id: 'nav-folder-1',
+                    label: 'HTML5 Games Folder',
+                    icon: 'folder',
+                    target: 'same_tab',
+                    href: './games/',
+                    badge: 'DIR',
+                    bg: '',
+                    borderColor: '',
+                    textColor: ''
+                },
+                {
+                    id: 'nav-popular',
+                    label: 'Featured & Popular',
+                    icon: 'star',
+                    target: 'same_tab',
+                    href: './featured/index.html',
+                    badge: 'HOT',
+                    bg: 'rgba(245, 158, 11, 0.12)',
+                    borderColor: 'rgba(245, 158, 11, 0.35)',
+                    textColor: '#fef3c7'
+                },
+                {
+                    id: 'nav-flash',
+                    label: 'Flash / Ruffle Folder',
+                    icon: 'bolt',
+                    target: 'same_tab',
+                    href: './flash/index.html',
+                    badge: '',
+                    bg: '',
+                    borderColor: '',
+                    textColor: ''
+                },
+                {
+                    id: 'nav-emulators',
+                    label: 'Retro Emulators',
+                    icon: 'gamepad',
+                    target: 'same_tab',
+                    href: './emulators/index.html',
+                    badge: 'ROM',
+                    bg: '',
+                    borderColor: '',
+                    textColor: ''
+                },
+                {
+                    id: 'nav-apps',
+                    label: 'Tools & Proxy Page',
+                    icon: 'globe',
+                    target: 'new_tab',
+                    href: './apps/proxy.html',
+                    badge: '',
+                    bg: '',
+                    borderColor: '',
+                    textColor: ''
+                },
+                {
+                    id: 'nav-cloak',
+                    label: 'About:Blank Cloak',
+                    icon: 'shield',
+                    target: 'cloak',
+                    href: 'about:blank',
+                    badge: 'SAFE',
+                    bg: 'rgba(16, 185, 129, 0.14)',
+                    borderColor: 'rgba(16, 185, 129, 0.4)',
+                    textColor: '#ecfdf5'
+                },
+                {
+                    id: 'nav-panic',
+                    label: 'Panic Redirect',
+                    icon: 'eye-off',
+                    target: 'panic',
+                    href: '',
+                    badge: 'ESC',
+                    bg: 'rgba(244, 63, 94, 0.15)',
+                    borderColor: 'rgba(244, 63, 94, 0.4)',
+                    textColor: '#ffe4e6'
+                }
+            ],
+
+            /**
+             * 6. GAME & FOLDER DIRECTORY CARDS
+             * No integrated games are included in this file; each card links to
+             * your hosted game files, folders, or external URLs.
+             * Raw file paths are intentionally hidden from the UI.
+             */
+            gameEntries: [
+                {
+                    id: 'game-1',
+                    title: 'Slope 3D',
+                    href: './games/slope/index.html',
+                    target: 'same_tab',
+                    badge: '3D',
+                    headerBg: 'linear-gradient(135deg, #10b981, #0f766e)',
+                    bg: '',
+                    borderColor: '',
+                    textColor: '',
+                    description: 'High-speed neon slope runner hosted in your games directory.'
+                },
+                {
+                    id: 'game-2',
+                    title: '2048 Classic',
+                    href: './games/2048/index.html',
+                    target: 'same_tab',
+                    badge: 'PUZZLE',
+                    headerBg: 'linear-gradient(135deg, #f59e0b, #ea580c)',
+                    bg: '',
+                    borderColor: '',
+                    textColor: '',
+                    description: 'Slide and merge matching tiles to reach 2048 and beyond.'
+                },
+                {
+                    id: 'game-3',
+                    title: 'Retro Bowl',
+                    href: './games/retro-bowl/index.html',
+                    target: 'same_tab',
+                    badge: 'HOT',
+                    headerBg: 'linear-gradient(135deg, #3b82f6, #4f46e5)',
+                    bg: '',
+                    borderColor: '',
+                    textColor: '',
+                    description: 'Call plays, manage your roster, and lead your team to victory.'
+                },
+                {
+                    id: 'game-4',
+                    title: '1v1.LOL',
+                    href: './games/1v1-lol/index.html',
+                    target: 'same_tab',
+                    badge: 'MULTI',
+                    headerBg: 'linear-gradient(135deg, #06b6d4, #2563eb)',
+                    bg: '',
+                    borderColor: '',
+                    textColor: '',
+                    description: 'Fast-paced building and arena practice action.'
+                },
+                {
+                    id: 'game-5',
+                    title: 'Minecraft 1.8 Web',
+                    href: './games/minecraft/index.html',
+                    target: 'same_tab',
+                    badge: 'SANDBOX',
+                    headerBg: 'linear-gradient(135deg, #22c55e, #15803d)',
+                    bg: '',
+                    borderColor: '',
+                    textColor: '',
+                    description: 'Explore, craft, and build inside your hosted web build.'
+                },
+                {
+                    id: 'game-6',
+                    title: 'Subway Surfers',
+                    href: './games/subway-surfers/index.html',
+                    target: 'same_tab',
+                    badge: 'POPULAR',
+                    headerBg: 'linear-gradient(135deg, #f97316, #db2777)',
+                    bg: '',
+                    borderColor: '',
+                    textColor: '',
+                    description: 'Dodge oncoming trains and dash across the tracks.'
+                },
+                {
+                    id: 'game-7',
+                    title: 'Drift Hunters',
+                    href: './games/drift-hunters/index.html',
+                    target: 'same_tab',
+                    badge: '3D',
+                    headerBg: 'linear-gradient(135deg, #ef4444, #991b1b)',
+                    bg: '',
+                    borderColor: '',
+                    textColor: '',
+                    description: 'Tune performance cars and chain high-score drifts.'
+                },
+                {
+                    id: 'game-8',
+                    title: 'Custom Folder Entry',
+                    href: './games/your-game-folder/',
+                    target: 'same_tab',
+                    badge: '',
+                    headerBg: 'linear-gradient(135deg, #0ea5e9, #1d4ed8)',
+                    bg: '',
+                    borderColor: '',
+                    textColor: '',
+                    description: 'Configure this entry inside SITE_CONFIG.gameEntries.'
+                }
+            ]
+        };
+    </script>
+
+    <!-- Mobile Backdrop -->
+    <div id="mobile-backdrop" onclick="toggleMobileSidebar(false)" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-30 hidden lg:hidden transition-opacity"></div>
+
+    <div class="flex min-h-screen">
+
+        <!-- =====================================================================
+             SIDE MENU / SIDEBAR (DESKTOP + MOBILE DRAWER, CONFIGURED IN CODE)
+             ===================================================================== -->
+        <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-72 backdrop-blur-xl border-r border-slate-800/90 flex flex-col transition-all duration-300 ease-out -translate-x-full lg:translate-x-0 shrink-0 overflow-hidden">
+            
+            <!-- Brand Header -->
+            <div class="p-5 flex items-center justify-between border-b border-slate-800/80 shrink-0">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-cyan-500/20 text-white shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/>
+                        </svg>
+                    </div>
+                    <div class="sidebar-label truncate">
+                        <h1 id="brand-title" class="font-extrabold text-lg tracking-wider text-white truncate">NEXUS</h1>
+                        <p id="brand-subtitle" class="text-[11px] font-semibold text-cyan-400 tracking-widest uppercase truncate">Game &amp; Folder Hub</p>
+                    </div>
+                </div>
+                <button onclick="toggleMobileSidebar(false)" class="lg:hidden p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800" aria-label="Close Side Menu">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Sidebar Buttons Container -->
+            <nav id="sidebar-buttons-container" class="flex-1 overflow-y-auto px-3 py-4 space-y-1.5" aria-label="Sidebar Navigation">
+                <!-- Rendered via JS from SITE_CONFIG.sidebarButtons -->
+            </nav>
+
+            <!-- Sidebar Status Footer -->
+            <div class="p-4 border-t border-slate-800/80 bg-hub-950/60 shrink-0">
+                <div class="flex items-center justify-between text-xs text-slate-400 px-1 gap-2">
+                    <span class="flex items-center gap-2 min-w-0">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+                        <span id="sidebar-status-text" class="sidebar-label truncate">Directory Online</span>
+                    </span>
+                    <span id="sidebar-panic-hint" class="sidebar-label font-mono text-[11px] text-slate-500 shrink-0">ESC = Panic</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- =====================================================================
+             MAIN CONTENT LAUNCHER AREA
+             ===================================================================== -->
+        <main class="flex-1 flex flex-col min-w-0">
+
+            <!-- Sticky Top Bar -->
+            <header class="sticky top-0 z-20 bg-hub-950/85 backdrop-blur-md border-b border-slate-800/80 px-4 sm:px-6 py-3.5">
+                <div class="max-w-7xl mx-auto flex items-center justify-between gap-3">
+                    
+                    <!-- Side Menu Toggle (Mobile Drawer + Desktop Collapse) -->
+                    <div class="flex items-center gap-2.5 shrink-0">
+                        <button onclick="handleMenuToggle()" class="p-2.5 rounded-xl bg-hub-800 text-slate-200 hover:bg-hub-700 border border-slate-700/60 active:scale-95 transition" aria-label="Toggle Side Menu">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+                            </svg>
+                        </button>
+                        <span id="mobile-brand-title" class="lg:hidden font-extrabold text-base tracking-wider text-white">NEXUS</span>
+                    </div>
+
+                    <!-- Search Bar -->
+                    <div class="flex-1 max-w-md relative">
+                        <svg class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/>
+                        </svg>
+                        <input 
+                            type="text" 
+                            id="search-input" 
+                            oninput="handleSearch(this.value)"
+                            placeholder="Search games or folders..." 
+                            class="w-full bg-hub-900 border border-slate-800 focus:border-cyan-500/70 focus:ring-2 focus:ring-cyan-500/20 rounded-xl pl-10 pr-4 py-2 text-sm text-white placeholder-slate-400 outline-none transition"
+                        >
+                    </div>
+
+                    <!-- Quick Panic Action -->
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button onclick="triggerQuickPanic()" title="Quick Panic Redirect" class="p-2.5 sm:px-3.5 sm:py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 text-xs font-bold flex items-center gap-1.5 transition">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M3 3l18 18"/>
+                            </svg>
+                            <span id="header-panic-label" class="hidden sm:inline">Panic (ESC)</span>
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Directory Content -->
+            <div class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+                
+                <!-- Prominent Hero Banner -->
+                <section id="welcome-banner" class="rounded-2xl bg-gradient-to-r from-hub-900 via-hub-800 to-cyan-950/50 border border-slate-800 p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6 shadow-xl shadow-black/20">
+                    <div class="space-y-2.5 max-w-2xl">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 text-xs font-semibold">
+                            <span class="w-1.5 h-1.5 rounded-full bg-cyan-400"></span>
+                            <span id="banner-pill">Unblocked Directory Portal</span>
+                        </div>
+                        <h2 id="banner-heading" class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+                            Select a Game or Folder to Launch
+                        </h2>
+                        <p id="banner-subtext" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                            Choose a game below or use the side menu to jump directly to hosted game folders, emulators, and utilities.
+                        </p>
+                        <!-- Configurable Banner Action Buttons -->
+                        <div id="banner-buttons-container" class="pt-2 flex flex-wrap items-center gap-3"></div>
+                    </div>
+                    <div class="flex flex-col items-start lg:items-end justify-between gap-2 shrink-0">
+                        <span id="items-count-label" class="px-3 py-1.5 rounded-xl bg-black/30 border border-slate-700/60 text-xs font-semibold text-slate-300 whitespace-nowrap"></span>
+                    </div>
+                </section>
+
+                <!-- Responsive Game / Folder Cards Grid -->
+                <section id="games-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
+                    <!-- Rendered via JS from SITE_CONFIG.gameEntries -->
+                </section>
+
+                <!-- Empty Filter State -->
+                <div id="empty-state" class="hidden py-14 text-center space-y-3">
+                    <h3 class="text-base font-bold text-white">No matching games or folders found</h3>
+                    <p class="text-xs sm:text-sm text-slate-400">Try clearing your search term.</p>
+                    <button onclick="resetFilters()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold">Clear Search</button>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- =========================================================================
+         OPTIONAL FULLSCREEN FRAME VIEWER (ONLY USED IF TARGET IS SET TO "iframe")
+         ========================================================================= -->
+    <div id="frame-viewer-modal" class="fixed inset-0 z-50 bg-hub-950 hidden flex-col">
+        <div class="px-4 py-2.5 bg-hub-900 border-b border-slate-800 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2 min-w-0">
+                <span id="frame-viewer-title" class="font-bold text-sm text-white truncate">Viewer</span>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+                <a id="frame-open-direct" href="#" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition">
+                    Open in New Tab
+                </a>
+                <button onclick="closeFrameViewer()" class="px-3.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold transition">
+                    Back to Hub
+                </button>
+            </div>
+        </div>
+        <iframe id="external-frame" src="about:blank" class="flex-1 w-full h-full border-0 bg-white" allowfullscreen></iframe>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- =========================================================================
+         LAUNCHER ENGINE (READ-ONLY FROM SITE_CONFIG)
+         ========================================================================= -->
+    <script>
+        let searchQuery = '';
+        let desktopSidebarCollapsed = false;
+
+        // Inline SVG Icon Dictionary (Works 100% offline with zero external icon fonts)
+        const ICON_SVGS = {
+            grid: '<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>',
+            folder: '<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/></svg>',
+            star: '<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/></svg>',
+            bolt: '<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>',
+            gamepad: '<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z"/></svg>',
+            globe: '<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"/></svg>',
+            shield: '<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>',
+            'eye-off': '<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M3 3l18 18"/></svg>'
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            applyMasterConfig();
+            renderSidebar();
+            renderGames();
+        });
+
+        /* ---------------------------------------------------------------------
+           APPLY SITE_CONFIG BRANDING, BANNER & UI OPTIONS
+           --------------------------------------------------------------------- */
+        function applyMasterConfig() {
+            const { branding, banner, stealth, ui } = SITE_CONFIG;
+
+            // Branding & Metadata
+            document.title = branding.browserTabTitle || branding.siteName;
+            if (branding.browserTabIcon) {
+                document.getElementById('page-favicon').href = branding.browserTabIcon;
+            }
+            document.getElementById('brand-title').textContent = branding.siteName;
+            document.getElementById('mobile-brand-title').textContent = branding.siteName;
+            document.getElementById('brand-subtitle').textContent = branding.subtitle;
+            document.getElementById('sidebar-status-text').textContent = branding.statusText;
+            document.getElementById('search-input').placeholder = branding.searchPlaceholder;
+
+            // Side Menu Container Background
+            const sidebarEl = document.getElementById('sidebar');
+            if (ui && ui.defaultSidebarBg) {
+                sidebarEl.style.background = ui.defaultSidebarBg;
+            }
+
+            // Panic Hints
+            const panicKeyLabel = stealth.panicKey === 'Escape' ? 'ESC' : stealth.panicKey;
+            document.getElementById('sidebar-panic-hint').textContent = `${panicKeyLabel} = Panic`;
+            document.getElementById('header-panic-label').textContent = stealth.panicButtonLabel;
+
+            // Hero Banner
+            const bannerEl = document.getElementById('welcome-banner');
+            if (!banner.enabled) {
+                bannerEl.classList.add('hidden');
+            } else {
+                bannerEl.classList.remove('hidden');
+                if (banner.bg) bannerEl.style.background = banner.bg;
+                if (banner.borderColor) bannerEl.style.borderColor = banner.borderColor;
+                document.getElementById('banner-pill').textContent = banner.pillText;
+                document.getElementById('banner-heading').textContent = banner.heading;
+                document.getElementById('banner-subtext').textContent = banner.subtext;
+
+                const bannerBtnsContainer = document.getElementById('banner-buttons-container');
+                bannerBtnsContainer.innerHTML = '';
+                if (Array.isArray(banner.buttons) && banner.buttons.length > 0) {
+                    banner.buttons.forEach(btn => {
+                        const b = document.createElement('button');
+                        b.className = 'px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold border transition-all hover:brightness-110 active:scale-[0.98] shadow-md';
+                        if (btn.bg) b.style.background = btn.bg;
+                        if (btn.textColor) b.style.color = btn.textColor;
+                        if (btn.borderColor) b.style.borderColor = btn.borderColor;
+                        b.textContent = btn.label;
+                        b.onclick = () => executeNavigation(btn);
+                        bannerBtnsContainer.appendChild(b);
+                    });
+                }
+            }
+
+            // Item Count Visibility
+            const countLabel = document.getElementById('items-count-label');
+            if (ui && ui.showItemCount === false) {
+                countLabel.classList.add('hidden');
+            } else {
+                countLabel.classList.remove('hidden');
+            }
+        }
+
+        /* ---------------------------------------------------------------------
+           RENDER SIDEBAR BUTTONS FROM SITE_CONFIG.sidebarButtons
+           --------------------------------------------------------------------- */
+        function renderSidebar() {
+            const container = document.getElementById('sidebar-buttons-container');
+            container.innerHTML = '';
+
+            const defaultBtnBg = (SITE_CONFIG.ui && SITE_CONFIG.ui.defaultSidebarButtonBg) || 'rgba(21, 28, 44, 0.65)';
+
+            (SITE_CONFIG.sidebarButtons || []).forEach(btn => {
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-sm font-semibold border transition-all duration-150 hover:brightness-110 active:scale-[0.98] text-left';
+
+                button.style.background = btn.bg || defaultBtnBg;
+                button.style.borderColor = btn.borderColor || 'rgba(51, 65, 85, 0.45)';
+                button.style.color = btn.textColor || '#cbd5e1';
+
+                const iconSvg = ICON_SVGS[btn.icon] || ICON_SVGS.folder;
+                const badgeHtml = btn.badge
+                    ? `<span class="sidebar-label px-1.5 py-0.5 text-[10px] font-bold rounded bg-black/35 text-current shrink-0">${escapeHtml(btn.badge)}</span>`
+                    : '';
+
+                button.innerHTML = `
+                    <span class="flex items-center gap-3 min-w-0">
+                        ${iconSvg}
+                        <span class="sidebar-label truncate">${escapeHtml(btn.label)}</span>
+                    </span>
+                    ${badgeHtml}
+                `;
+
+                button.addEventListener('click', () => {
+                    executeNavigation(btn);
+                    if (window.innerWidth < 1024) {
+                        toggleMobileSidebar(false);
+                    }
+                });
+
+                container.appendChild(button);
+            });
+
+            syncSidebarCollapseLabels();
+        }
+
+        /* ---------------------------------------------------------------------
+           RENDER GAME / FOLDER DIRECTORY CARDS FROM SITE_CONFIG.gameEntries
+           --------------------------------------------------------------------- */
+        function renderGames() {
+            const grid = document.getElementById('games-grid');
+            const emptyState = document.getElementById('empty-state');
+            const countLabel = document.getElementById('items-count-label');
+            const q = searchQuery.trim().toLowerCase();
+
+            const entries = SITE_CONFIG.gameEntries || [];
+            const filtered = entries.filter(item => {
+                if (!q) return true;
+                return (
+                    (item.title && item.title.toLowerCase().includes(q)) ||
+                    (item.description && item.description.toLowerCase().includes(q))
+                );
+            });
+
+            if (countLabel) {
+                countLabel.textContent = `${filtered.length} ${filtered.length === 1 ? 'Entry' : 'Entries'}`;
+            }
+
+            grid.innerHTML = '';
+
+            if (filtered.length === 0) {
+                grid.classList.add('hidden');
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            grid.classList.remove('hidden');
+            emptyState.classList.add('hidden');
+
+            const defaultCardBg = (SITE_CONFIG.ui && SITE_CONFIG.ui.defaultCardBg) || '#0d111a';
+            const showLaunchLabel = !(SITE_CONFIG.ui && SITE_CONFIG.ui.showCardLaunchLabel === false);
+
+            filtered.forEach(item => {
+                const card = document.createElement('article');
+                card.className = 'group rounded-2xl border border-slate-800/90 hover:border-cyan-500/50 overflow-hidden flex flex-col justify-between transition-all duration-200 hover:-translate-y-0.5 shadow-lg shadow-black/25 cursor-pointer';
+                card.style.background = item.bg || defaultCardBg;
+                if (item.borderColor) card.style.borderColor = item.borderColor;
+                if (item.textColor) card.style.color = item.textColor;
+
+                const headerStyle = item.headerBg
+                    ? `background: ${item.headerBg};`
+                    : 'background: linear-gradient(135deg, #0891b2, #4f46e5);';
+
+                const badgeHtml = item.badge
+                    ? `<span class="px-2 py-0.5 rounded-md bg-black/35 backdrop-blur-sm text-[10px] font-bold uppercase tracking-wider text-white">${escapeHtml(item.badge)}</span>`
+                    : '<span></span>';
+
+                const launchFooterHtml = showLaunchLabel
+                    ? `<div class="pt-3 mt-3 border-t border-slate-800/70 flex items-center justify-between text-xs font-bold text-cyan-400 group-hover:text-cyan-300">
+                           <span>Launch</span>
+                           <span class="transition-transform group-hover:translate-x-0.5">&rarr;</span>
+                       </div>`
+                    : '';
+
+                card.innerHTML = `
+                    <div>
+                        <div class="h-24 p-3.5 flex items-start justify-between" style="${headerStyle}">
+                            ${badgeHtml}
+                        </div>
+                        <div class="p-4">
+                            <h3 class="font-bold text-base text-white group-hover:text-cyan-300 transition-colors">${escapeHtml(item.title)}</h3>
+                            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">${escapeHtml(item.description || '')}</p>
+                        </div>
+                    </div>
+                    <div class="px-4 pb-4">
+                        ${launchFooterHtml}
+                    </div>
+                `;
+
+                card.addEventListener('click', () => executeNavigation(item));
+                grid.appendChild(card);
+            });
+        }
+
+        /* ---------------------------------------------------------------------
+           NAVIGATION & ACTION HANDLER
+           --------------------------------------------------------------------- */
+        function executeNavigation(item) {
+            if (!item) return;
+
+            if (item.target === 'panic') {
+                triggerQuickPanic();
+                return;
+            }
+
+            if (item.target === 'cloak') {
+                launchAboutBlankCloak();
+                return;
+            }
+
+            const destination = (item.href || '').trim();
+            if (!destination) {
+                showToast('No destination configured for this item.', 'error');
+                return;
+            }
+
+            if (item.target === 'new_tab') {
+                window.open(destination, '_blank', 'noopener,noreferrer');
+                return;
+            }
+
+            if (item.target === 'iframe') {
+                openFrameViewer(item.title || item.label || 'Launcher', destination);
+                return;
+            }
+
+            window.location.href = destination;
+        }
+
+        function openFrameViewer(title, url) {
+            const modal = document.getElementById('frame-viewer-modal');
+            const iframe = document.getElementById('external-frame');
+            const titleEl = document.getElementById('frame-viewer-title');
+            const directLink = document.getElementById('frame-open-direct');
+
+            titleEl.textContent = title;
+            directLink.href = url;
+            iframe.src = url;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeFrameViewer() {
+            const modal = document.getElementById('frame-viewer-modal');
+            const iframe = document.getElementById('external-frame');
+            iframe.src = 'about:blank';
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function launchAboutBlankCloak() {
+            const win = window.open('about:blank', '_blank');
+            if (!win) {
+                showToast('Pop-up blocked. Allow pop-ups to use about:blank cloak.', 'error');
+                return;
+            }
+
+            const cloakTitle = (SITE_CONFIG.stealth && SITE_CONFIG.stealth.cloakTabTitle) || 'My Drive - Google Drive';
+            const cloakIcon = (SITE_CONFIG.stealth && SITE_CONFIG.stealth.cloakTabIcon) || '';
+            const currentUrl = window.location.href;
+
+            win.document.open();
+            win.document.write(`<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>${escapeHtml(cloakTitle)}</title>
+    ${cloakIcon ? `<link rel="icon" href="${escapeHtml(cloakIcon)}">` : ''}
+    <style>
+        html, body, iframe { margin: 0; padding: 0; width: 100%; height: 100%; border: 0; overflow: hidden; background: #07090e; }
+    </style>
+</head>
+<body>
+    <iframe src="${escapeHtml(currentUrl)}" allowfullscreen></iframe>
+</body>
+</html>`);
+            win.document.close();
+            showToast('Opened in about:blank tab.', 'success');
+        }
+
+        function triggerQuickPanic() {
+            const target = (SITE_CONFIG.stealth && SITE_CONFIG.stealth.panicUrl) || 'https://docs.google.com';
+            window.location.replace(target);
+        }
+
+        document.addEventListener('keydown', (e) => {
+            const configuredKey = (SITE_CONFIG.stealth && SITE_CONFIG.stealth.panicKey) || 'Escape';
+            if (e.key === configuredKey) {
+                triggerQuickPanic();
+            }
+        });
+
+        /* ---------------------------------------------------------------------
+           SEARCH & SIDEBAR CONTROLS
+           --------------------------------------------------------------------- */
+        function handleSearch(val) {
+            searchQuery = val || '';
+            renderGames();
+        }
+
+        function resetFilters() {
+            searchQuery = '';
+            const searchInput = document.getElementById('search-input');
+            if (searchInput) searchInput.value = '';
+            renderGames();
+        }
+
+        function handleMenuToggle() {
+            if (window.innerWidth < 1024) {
+                toggleMobileSidebar();
+            } else {
+                desktopSidebarCollapsed = !desktopSidebarCollapsed;
+                const sidebar = document.getElementById('sidebar');
+                sidebar.classList.toggle('w-72', !desktopSidebarCollapsed);
+                sidebar.classList.toggle('w-20', desktopSidebarCollapsed);
+                syncSidebarCollapseLabels();
+            }
+        }
+
+        function syncSidebarCollapseLabels() {
+            const shouldHide = window.innerWidth >= 1024 && desktopSidebarCollapsed;
+            document.querySelectorAll('#sidebar .sidebar-label').forEach(el => {
+                el.classList.toggle('lg:hidden', shouldHide);
+            });
+        }
+
+        function toggleMobileSidebar(forceState) {
+            const sidebar = document.getElementById('sidebar');
+            const backdrop = document.getElementById('mobile-backdrop');
+            const isClosed = sidebar.classList.contains('-translate-x-full');
+            const open = typeof forceState === 'boolean' ? forceState : isClosed;
+
+            if (open) {
+                sidebar.classList.remove('-translate-x-full');
+                backdrop.classList.remove('hidden');
+            } else {
+                sidebar.classList.add('-translate-x-full');
+                backdrop.classList.add('hidden');
+            }
+        }
+
+        window.addEventListener('resize', () => {
+            syncSidebarCollapseLabels();
+            if (window.innerWidth >= 1024) {
+                document.getElementById('mobile-backdrop').classList.add('hidden');
+            }
+        });
+
+        /* ---------------------------------------------------------------------
+           UTILITIES
+           --------------------------------------------------------------------- */
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colorClass = type === 'error'
+                ? 'bg-rose-950/95 border-rose-500/50 text-rose-200'
+                : type === 'success'
+                    ? 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200'
+                    : 'bg-hub-800/95 border-slate-700 text-slate-100';
+
+            toast.className = `px-4 py-2.5 rounded-xl border text-xs font-semibold shadow-xl ${colorClass}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.remove();
+            }, 2800);
+        }
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+    </script>
+</body>
+</html>
